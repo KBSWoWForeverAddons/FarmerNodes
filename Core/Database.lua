@@ -64,6 +64,12 @@ FarmerNodes.NodeIDs = {
 		["Small Obsidian Chunk"] = 226,
 		["Nethercite Deposit"] = 227,
 		["Heavy Thorium Vein"] = 4201,
+		["Chunk of Amber"] = 4210,
+		["Large Chunk of Amber"] = 4211,
+		["Cold Iron Deposit"] = 4212,
+		["Fool's Gold Vein"] = 4213,
+		["Starsilver Vein"] = 4214,
+		["Greater Moonstone Formation"] = 4215,
 	},
 	["Extract Gas"] = {
 		["Windy Cloud"] = 301,
@@ -116,6 +122,11 @@ FarmerNodes.NodeIDs = {
 		["Netherdust Bush"] = 442,
 		["Demonsage"] = 4401,
 		["Marefoil"] = 4402,
+		["Tomb Weed"] = 4410,
+		["Nightmare Moss"] = 4411,
+		["Dreamroot"] = 4412,
+		["Moonroot"] = 4413,
+		["Star Lotus"] = 4414,
 	},
 	["Treasure"] = {
 		["Giant Clam"] = 501,
@@ -234,6 +245,12 @@ FarmerNodes.NodeIcons = {
 	[224] = "Interface\\Icons\\INV_Ore_Khorium_01",
 	[227] = "Interface\\Icons\\INV_Ore_Nethercite",
 	[4201] = "Interface\\Icons\\INV_Ore_Thorium_02",
+	[4210] = "Interface\\Icons\\INV_Ore_Copper_01",
+	[4211] = "Interface\\Icons\\INV_Ore_Copper_01",
+	[4212] = "Interface\\Icons\\INV_Ore_Iron_01",
+	[4213] = "Interface\\Icons\\INV_Ore_Gold_01",
+	[4214] = "Interface\\Icons\\INV_Ore_Truesilver_01",
+	[4215] = "Interface\\Icons\\INV_Ore_Silver_01",
 
 	-- Herbs
 	[401] = "Interface\\Icons\\INV_Misc_Herb_01",
@@ -277,6 +294,11 @@ FarmerNodes.NodeIcons = {
 	[442] = "Interface\\Icons\\INV_Misc_Herb_Netherdust",
 	[4401] = "Interface\\Icons\\INV_Misc_Herb_MountainSilversage",
 	[4402] = "Interface\\Icons\\INV_Misc_Herb_Dreamfoil",
+	[4410] = "Interface\\Icons\\INV_Misc_Herb_09",
+	[4411] = "Interface\\Icons\\INV_Misc_Herb_09",
+	[4412] = "Interface\\Icons\\INV_Misc_Herb_07",
+	[4413] = "Interface\\Icons\\INV_Misc_Herb_Dreamfoil",
+	[4414] = "Interface\\Icons\\INV_Misc_Herb_BlackLotus",
 
 	-- Fishing
 	[101] = "Interface\\Icons\\INV_Misc_Flotsam_01",
@@ -352,6 +374,12 @@ FarmerNodes.NodeSkillLevels = {
 	[226] = 305,   -- Small Obsidian Chunk
 	[227] = 350,   -- Nethercite Deposit
 	[4201] = 285,  -- Heavy Thorium Vein
+	[4210] = 1,    -- Chunk of Amber
+	[4211] = 1,    -- Large Chunk of Amber
+	[4212] = 125,  -- Cold Iron Deposit
+	[4213] = 175,  -- Fool's Gold Vein
+	[4214] = 245,  -- Starsilver Vein
+	[4215] = 245,  -- Greater Moonstone Formation
 
 	-- Herb Gathering
 	[401] = 1,     -- Peacebloom
@@ -395,6 +423,11 @@ FarmerNodes.NodeSkillLevels = {
 	[442] = 350,   -- Netherdust Bush
 	[4401] = 300,  -- Demonsage
 	[4402] = 300,  -- Marefoil
+	[4410] = 1,    -- Tomb Weed
+	[4411] = 125,  -- Nightmare Moss
+	[4412] = 205,  -- Dreamroot
+	[4413] = 250,  -- Moonroot
+	[4414] = 250,  -- Star Lotus
 }
 
 FarmerNodes.HighestLevelResourceMap = {}

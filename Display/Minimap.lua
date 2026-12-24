@@ -35,19 +35,6 @@ local function GetMinimapRadius()
 	return (minimapSizes[indoorsState][zoom] or 150) / 2
 end
 
--- Check if a category should be displayed based on user configurations
-local function IsCategoryVisible(category)
-	local state = FarmerNodes.db.profile.showCategories[category]
-	if state == "always" then
-		return true
-	elseif state == "never" then
-		return false
-	elseif state == "active" then
-		return FarmerNodes:IsTrackingActive(category)
-	end
-	return true
-end
-
 function MinimapModule:OnEnable()
 	self:RegisterMessage("FarmerNodes_NodeAdded", "OnDataChanged")
 	self:RegisterMessage("FarmerNodes_NodeDeleted", "OnDataChanged")
@@ -56,6 +43,7 @@ function MinimapModule:OnEnable()
 
 	self:RegisterEvent("MINIMAP_UPDATE_ZOOM")
 	self:RegisterEvent("MINIMAP_UPDATE_TRACKING", "OnDataChanged")
+	self:RegisterEvent("SKILL_LINES_CHANGED", "OnDataChanged")
 	self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnDataChanged")
 
 	-- Create OnUpdate frame for Minimap update tracking
@@ -241,7 +229,7 @@ function MinimapModule:UpdateMiniMap(force)
 	local nodesTable = enableGrouping and FarmerNodesDB.clustered or FarmerNodesDB.nodes
 
 	for category, zoneNodes in pairs(nodesTable) do
-		if IsCategoryVisible(category) then
+		if FarmerNodes:IsCategoryVisible(category) then
 			local coords = zoneNodes[zoneID]
 			if coords then
 				for encoded, nodeID in pairs(coords) do

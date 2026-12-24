@@ -36,6 +36,7 @@ A premium, performance-optimized resource node tracking addon for World of Warcr
 ### 4. Database Maintenance & Import
 * **GatherMate2 Migration**: Directly import your own harvested coordinates from local GatherMate2 SavedVariables.
 * **Prefilled Data Importer**: Instantly load pre-existing community coordinates from the `GatherMate2_Data` library database.
+* **Bundled WoW Forever Data**: Open `/farmer` → **Data Import** → **Import All Bundled Forever Nodes** to add herbs, ore, and fishing pools without GatherMate2. Each category also supports its own import. The bundled data comes from [Forever Nodes](https://github.com/LvcidLabs/ForeverNodes), which credits GatherLite by Wuild and Wowhead. See the [data credits](Data/ForeverNodes/CREDITS.txt) and [MIT license](Data/ForeverNodes/LICENSE.txt).
 * **Database Clean & Sweep**: Built-in de-duplication sweep engine to clean up close coordinates and optimize database search times.
 
 ---

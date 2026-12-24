@@ -11,6 +11,7 @@ FarmerNodes.HBD = LibStub("HereBeDragons-2.0")
 
 local interfaceVersion = select(4, GetBuildInfo())
 local isForever = (WOW_PROJECT_CAMELOT ~= nil and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT) or (interfaceVersion >= 16000 and interfaceVersion < 17000)
+FarmerNodes.IsForever = isForever
 
 -- Default settings profiles
 local defaults = {
@@ -46,11 +47,11 @@ local defaults = {
 			["Treasure"] = false,
 		},
 		showCategories = {
-			["Mining"] = "always", -- options: "always", "active", "never"
-			["Herb Gathering"] = "always",
-			["Fishing"] = "always",
+			["Mining"] = "active",
+			["Herb Gathering"] = "active",
+			["Fishing"] = "profession",
 			["Extract Gas"] = "always",
-			["Treasure"] = "always",
+			["Treasure"] = "active",
 		},
 		circleColors = {
 			["Mining"] = { r = 1, g = 0, b = 0, a = 1 },
@@ -204,15 +205,75 @@ local function GetSpellDetails(spellID)
 	return nil, nil
 end
 
+local trackingSpellIDs = {
+	["Mining"] = 2580,
+	["Herb Gathering"] = 2383,
+	["Fishing"] = 43308,
+	["Extract Gas"] = 30645,
+	["Treasure"] = 2481,
+}
+
+local function GetKnownSpellAPI()
+	return (C_SpellBook and C_SpellBook.IsSpellKnown) or IsSpellKnown or IsPlayerSpell
+end
+
+local fishingSpellIDs = { 7620, 7731, 7732, 18248, 33095, 131474 }
+
+local function HasFishingProfession()
+	if GetProfessions and select(4, GetProfessions()) then
+		return true
+	end
+
+	local isSpellKnown = GetKnownSpellAPI()
+	if isSpellKnown then
+		for _, spellID in ipairs(fishingSpellIDs) do
+			if isSpellKnown(spellID) then
+				return true
+			end
+		end
+	end
+
+	local fishingName = GetSpellDetails(fishingSpellIDs[1])
+	if fishingName and GetNumSkillLines and GetSkillLineInfo then
+		for index = 1, GetNumSkillLines() do
+			local name, isHeader, _, rank = GetSkillLineInfo(index)
+			if not isHeader and name == fishingName and rank and rank > 0 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+function FarmerNodes:SupportsFishingTracking()
+	-- TBC has Find Fish even before the character learns it.
+	if interfaceVersion >= 20000 and interfaceVersion < 30000 then
+		return true
+	end
+	local isSpellKnown = GetKnownSpellAPI()
+	return isSpellKnown and isSpellKnown(trackingSpellIDs.Fishing)
+end
+
+function FarmerNodes:GetCategoryDisplayMode(category)
+	local mode = self.db.profile.showCategories[category]
+	if category == "Fishing" and mode == "active" and not self:SupportsFishingTracking() then
+		return "profession"
+	end
+	return mode
+end
+
+function FarmerNodes:IsCategoryVisible(category)
+	local mode = self:GetCategoryDisplayMode(category)
+	if mode == "active" then
+		return self:IsTrackingActive(category)
+	elseif mode == "profession" then
+		return HasFishingProfession()
+	end
+	return mode ~= "never"
+end
+
 function FarmerNodes:IsTrackingActive(category)
-	local spellIDs = {
-		["Mining"] = 2580,
-		["Herb Gathering"] = 2383,
-		["Fishing"] = 43308,
-		["Extract Gas"] = 30645,
-		["Treasure"] = 2481,
-	}
-	local targetSpellID = spellIDs[category]
+	local targetSpellID = trackingSpellIDs[category]
 	if not targetSpellID then return false end
 
 	local localizedName, targetTexture = GetSpellDetails(targetSpellID)

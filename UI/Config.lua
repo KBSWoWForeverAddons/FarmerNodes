@@ -16,6 +16,14 @@ local function GetCircleColor(category)
 	return profile.circleColors[category]
 end
 
+local function ReportImport(success, result, source)
+	if success then
+		FarmerNodes:Print(string.format("Imported %d locations from %s.", result, source))
+	else
+		FarmerNodes:Print("|cffff0000Error:|r " .. result)
+	end
+end
+
 local options = {
 	name = "FarmerNodes",
 	type = "group",
@@ -398,14 +406,35 @@ local options = {
 			order = 3,
 			args = {
 				header = {
-					name = "Import Coordinates from GatherMate2",
+					name = "Import Node Coordinates",
 					type = "header",
 					order = 1,
 				},
 				desc = {
-					name = "Use the options below to import coordinates from GatherMate2 SavedVariables or from the GatherMate2_Data prefilled library. Merging is instant and copyright-free.",
+					name = "Add bundled Forever Nodes locations or import coordinates from GatherMate2.",
 					type = "description",
 					order = 2,
+				},
+				gatherMateWarning = {
+					type = "description",
+					name = "|cffff4040GatherMate2 is not loaded. The bundled Forever Nodes import is available on WoW Forever.|r",
+					hidden = function()
+						local isAddOnLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
+						return isAddOnLoaded and isAddOnLoaded("GatherMate2")
+					end,
+					order = 3,
+				},
+				importForever = {
+					type = "execute",
+					name = "Import All Bundled Forever Nodes",
+					desc = "Add bundled herb, ore, and fishing locations. Existing pins at those coordinates are kept.",
+					hidden = function() return not FarmerNodes.IsForever end,
+					width = "full",
+					func = function()
+						local success, result = FarmerNodes.Importers:ImportForeverData()
+						ReportImport(success, result, "Forever Nodes")
+					end,
+					order = 4,
 				},
 			}
 		},
@@ -459,12 +488,22 @@ local function BuildCategoryOptions()
 			name = "Display Mode",
 			desc = "Control when coordinates for this category are shown on maps.",
 			type = "select",
-			values = {
-				["always"] = "Always Show",
-				["active"] = "Only When Tracking Is Active",
-				["never"] = "Never Show",
-			},
-			get = function() return GetProfile().showCategories[category] end,
+			values = function()
+				local modes = {
+					["always"] = "Always Show",
+					["never"] = "Never Show",
+				}
+				if category == "Fishing" then
+					modes.profession = "Only With Fishing Profession"
+					if FarmerNodes:SupportsFishingTracking() then
+						modes.active = "Only When Find Fish Is Active"
+					end
+				else
+					modes.active = "Only When Tracking Is Active"
+				end
+				return modes
+			end,
+			get = function() return FarmerNodes:GetCategoryDisplayMode(category) end,
 			set = function(_, val) GetProfile().showCategories[category] = val; FarmerNodes:OnConfigChanged() end,
 			order = orderIdx + 1,
 		}
@@ -500,34 +539,47 @@ local function BuildCategoryOptions()
 			order = orderIdx,
 		}
 		importArgs[category .. "_importSaved"] = {
-			name = "Import Saved Settings",
-			desc = "Import your own harvested coordinates from GatherMate2's local SavedVariables.",
+			name = "Import GatherMate2 Saved Nodes",
+			desc = function()
+				local _, reason = FarmerNodes.Importers:GetGatherMateSource(category, false)
+				return reason or "Import your recorded GatherMate2 locations."
+			end,
+			disabled = function() return not FarmerNodes.Importers:GetGatherMateSource(category, false) end,
 			type = "execute",
 			func = function()
 				local success, result = FarmerNodes.Importers:ImportFromGatherMate2(category)
-				if success then
-					FarmerNodes:Print(string.format("Successfully imported %d nodes into %s database.", result, category))
-				else
-					FarmerNodes:Print("|cffff0000Error:|r " .. result)
-				end
+				ReportImport(success, result, "GatherMate2")
 			end,
 			order = orderIdx + 1,
 		}
 		
 		if category ~= "Extract Gas" then
 			importArgs[category .. "_importData"] = {
-				name = "Import Prefilled Data Addon",
-				desc = "Import community coordinates from the GatherMate2_Data database.",
+				name = "Import GatherMate2_Data",
+				desc = function()
+					local _, reason = FarmerNodes.Importers:GetGatherMateSource(category, true)
+					return reason or "Import prefilled locations from GatherMate2_Data."
+				end,
+				disabled = function() return not FarmerNodes.Importers:GetGatherMateSource(category, true) end,
 				type = "execute",
 				func = function()
 					local success, result = FarmerNodes.Importers:ImportFromGatherMateData(category)
-					if success then
-						FarmerNodes:Print(string.format("Successfully imported %d prefilled nodes into %s database.", result, category))
-					else
-						FarmerNodes:Print("|cffff0000Error:|r " .. result)
-					end
+					ReportImport(success, result, "GatherMate2_Data")
 				end,
 				order = orderIdx + 2,
+			}
+		end
+
+		if FarmerNodes.Importers:HasForeverData(category) then
+			importArgs[category .. "_importForever"] = {
+				name = "Import Bundled Forever Nodes",
+				desc = "Add bundled locations for this category. Existing pins at those coordinates are kept.",
+				type = "execute",
+				func = function()
+					local success, result = FarmerNodes.Importers:ImportForeverData(category)
+					ReportImport(success, result, "Forever Nodes")
+				end,
+				order = orderIdx + 3,
 			}
 		end
 

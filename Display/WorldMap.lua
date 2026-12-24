@@ -3,19 +3,6 @@ local WorldMapModule = FarmerNodes:NewModule("WorldMap", "AceEvent-3.0")
 
 local worldmapPins = {}
 
--- Check if a category is visible
-local function IsCategoryVisible(category)
-	local state = FarmerNodes.db.profile.showCategories[category]
-	if state == "always" then
-		return true
-	elseif state == "never" then
-		return false
-	elseif state == "active" then
-		return FarmerNodes:IsTrackingActive(category)
-	end
-	return true
-end
-
 function WorldMapModule:OnEnable()
 	self:RegisterMessage("FarmerNodes_NodeAdded", "OnDataChanged")
 	self:RegisterMessage("FarmerNodes_NodeDeleted", "OnDataChanged")
@@ -23,6 +10,7 @@ function WorldMapModule:OnEnable()
 	self:RegisterMessage("FarmerNodes_ConfigChanged", "OnConfigChanged")
 
 	self:RegisterEvent("MINIMAP_UPDATE_TRACKING", "OnDataChanged")
+	self:RegisterEvent("SKILL_LINES_CHANGED", "OnDataChanged")
 	self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnDataChanged")
 
 	-- Add data provider to the world map canvas
@@ -88,7 +76,7 @@ function WorldMapModule.WorldMapDataProvider:RefreshAllData(fromOnShow)
 	if enableGrouping then
 		-- Grouped rendering: break out sub-nodes
 		for category, zoneClusters in pairs(FarmerNodesDB.clustered) do
-			if IsCategoryVisible(category) then
+			if FarmerNodes:IsCategoryVisible(category) then
 				local clusters = zoneClusters[mapID]
 				if clusters then
 					for clusterEncoded, nodeID in pairs(clusters) do
@@ -165,7 +153,7 @@ function WorldMapModule.WorldMapDataProvider:RefreshAllData(fromOnShow)
 	else
 		-- Non-grouped: Query all raw coordinates for the current map
 		for category, zoneNodes in pairs(FarmerNodesDB.nodes) do
-			if IsCategoryVisible(category) then
+			if FarmerNodes:IsCategoryVisible(category) then
 				local coords = zoneNodes[mapID]
 				if coords then
 					for encoded, nodeID in pairs(coords) do
