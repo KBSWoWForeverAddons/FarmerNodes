@@ -5,6 +5,52 @@ local function GetProfile()
 	return FarmerNodes.db.profile
 end
 
+local selectedTrackingSpell
+
+local function TrackingSpells()
+	return FarmerNodes.GetTrackingSpells and FarmerNodes:GetTrackingSpells() or {}
+end
+
+local function TrackingNames()
+	local names = {}
+	for spellID, info in pairs(TrackingSpells()) do
+		names[spellID] = info.name
+	end
+	return names
+end
+
+local function TrackingOrder()
+	return FarmerNodes:GetTrackingOrder(TrackingSpells())
+end
+
+local function SelectedTrackingRank(order)
+	for rank, spellID in ipairs(order) do
+		if spellID == selectedTrackingSpell then
+			return rank
+		end
+	end
+	return 1
+end
+
+local function MoveTrackingSpell(offset)
+	local spells = TrackingSpells()
+	local order = FarmerNodes:GetTrackingOrder(spells)
+	local rank = SelectedTrackingRank(order)
+	local target = rank + offset
+	if not order[rank] or not order[target] then
+		return
+	end
+	selectedTrackingSpell = order[rank]
+	order[rank], order[target] = order[target], order[rank]
+	for _, spellID in ipairs(GetProfile().trackingPriority) do
+		if not spells[spellID] then
+			order[#order + 1] = spellID
+		end
+	end
+	GetProfile().trackingPriority = order
+	FarmerNodes:OnConfigChanged()
+end
+
 local function GetCircleColor(category)
 	local profile = GetProfile()
 	if not profile.circleColors then
@@ -88,6 +134,77 @@ local options = {
 						FarmerNodes:OnConfigChanged()
 					end,
 					order = 36,
+				},
+				trackingWarningOptions = {
+					name = "Tracking Warning Options",
+					type = "group",
+					inline = true,
+					order = 37,
+					hidden = function() return not FarmerNodes.GetTrackingSpells end,
+					args = {
+						preferTrackingOrder = {
+							name = "Use Tracking Priority",
+							desc = "Suggest higher-priority tracking spells even when they replace an active tracker. Profession tracking starts at the top.",
+							type = "toggle",
+							order = 10,
+							width = "full",
+							get = function() return GetProfile().preferTrackingOrder end,
+							set = function(_, value)
+								GetProfile().preferTrackingOrder = value
+								FarmerNodes:OnConfigChanged()
+							end,
+						},
+						priority = {
+							name = "Priority Order",
+							type = "select",
+							order = 20,
+							values = function()
+								local spells = TrackingSpells()
+								local names = {}
+								for rank, spellID in ipairs(FarmerNodes:GetTrackingOrder(spells)) do
+									names[spellID] = ("%d. %s"):format(rank, spells[spellID].name)
+								end
+								return names
+							end,
+							sorting = TrackingOrder,
+							get = function()
+								local order = TrackingOrder()
+								return order[SelectedTrackingRank(order)]
+							end,
+							set = function(_, spellID) selectedTrackingSpell = spellID end,
+						},
+						moveUp = {
+							name = "Move Up",
+							type = "execute",
+							order = 30,
+							width = "half",
+							disabled = function() return SelectedTrackingRank(TrackingOrder()) <= 1 end,
+							func = function() MoveTrackingSpell(-1) end,
+						},
+						moveDown = {
+							name = "Move Down",
+							type = "execute",
+							order = 40,
+							width = "half",
+							disabled = function()
+								local order = TrackingOrder()
+								return SelectedTrackingRank(order) >= #order
+							end,
+							func = function() MoveTrackingSpell(1) end,
+						},
+						muted = {
+							name = "Mute Tracking Warnings",
+							desc = "Check the learned tracking spells you want to hide from the warning.",
+							type = "multiselect",
+							order = 50,
+							values = TrackingNames,
+							get = function(_, spellID) return GetProfile().mutedTrackingSpells[spellID] == true end,
+							set = function(_, spellID, value)
+								GetProfile().mutedTrackingSpells[spellID] = value or nil
+								FarmerNodes:OnConfigChanged()
+							end,
+						},
+					},
 				},
 				worldMapIconsInteractive = {
 					name = "Interactive World Map Icons",
