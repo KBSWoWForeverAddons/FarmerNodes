@@ -97,7 +97,6 @@ function MinimapModule:GetMinimapPin(coord, nodeID, category, count, subCoords)
 		pin = CreateFrame("Button", nil, Minimap)
 		pin:SetSize(12, 12)
 		pin:SetFrameLevel(Minimap:GetFrameLevel() + 5)
-		pin:EnableMouse(true)
 
 		local tex = pin:CreateTexture(nil, "OVERLAY")
 		tex:SetAllPoints(pin)
@@ -130,7 +129,9 @@ function MinimapModule:GetMinimapPin(coord, nodeID, category, count, subCoords)
 			end
 		end)
 		pin:SetScript("OnLeave", function(self)
-			GameTooltip:Hide()
+			if GameTooltip:IsOwned(self) then
+				GameTooltip:Hide()
+			end
 		end)
 		pin:SetScript("OnClick", function(self, button)
 			if button == "RightButton" then
@@ -341,9 +342,18 @@ function MinimapModule:UpdatePinPositions(force)
 		local dx = playerWorldX - pin.wx
 		local dy = playerWorldY - pin.wy
 		local distSq = dx * dx + dy * dy
+		local withinTrackingRadius = distSq <= trackDistSq
+		local interactive = not withinTrackingRadius and alpha > 0
+
+		if pin:IsMouseEnabled() ~= interactive then
+			if not interactive and GameTooltip:IsOwned(pin) then
+				GameTooltip:Hide()
+			end
+			pin:EnableMouse(interactive)
+		end
 
 		-- Adjust pin visuals
-		if distSq <= trackDistSq then
+		if withinTrackingRadius then
 			pin.texture:SetTexture("Interface\\Minimap\\UI-Minimap-Ping-Center")
 			pin.texture:SetTexCoord(0, 1, 0, 1)
 
