@@ -5,7 +5,7 @@
 ## SavedVariables: FarmerNodesDB
 ## OptionalDeps: GatherMate2, GatherMate2_Data, TomTom
 ## IconTexture: Interface\AddOns\FarmerNodes\farmernodes_icon.jpg
-## Version: 1.10.1
+## Version: 1.11.0
 ## X-Curse-Project-ID: 1553119
 
 # Libraries
@@ -33,6 +33,7 @@ Core\Collector.lua
 # Display Module
 Display\WorldMap.lua
 Display\Minimap.lua
+Display\TrackingReminder.lua
 
 # Interface Module
 Data\ForeverNodes\Data.lua

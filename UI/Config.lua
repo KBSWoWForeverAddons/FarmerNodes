@@ -78,6 +78,17 @@ local options = {
 					set = function(_, val) GetProfile().showLootHistory = val; FarmerNodes:OnConfigChanged() end,
 					order = 35,
 				},
+				showTrackingWarning = {
+					name = "Show Tracking Warning",
+					desc = "Show a reminder when you can enable a tracking spell without replacing an active tracker.",
+					type = "toggle",
+					get = function() return GetProfile().showTrackingWarning end,
+					set = function(_, value)
+						GetProfile().showTrackingWarning = value
+						FarmerNodes:OnConfigChanged()
+					end,
+					order = 36,
+				},
 				worldMapIconsInteractive = {
 					name = "Interactive World Map Icons",
 					desc = "Allows hovering and right-clicking icons on the World Map.",

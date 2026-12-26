@@ -18,6 +18,7 @@ local defaults = {
 	profile = {
 		showMinimap = true,
 		showWorldMap = true,
+		showTrackingWarning = true,
 		nodeDisplayMode = "likely",
 		minimapScale = isForever and 1.2 or 1.0,
 		minimapCircleScale = 1.0,
