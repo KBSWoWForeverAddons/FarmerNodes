@@ -29,6 +29,7 @@ local defaults = {
 		trackDistance = isForever and 105 or 15,
 		minimapTooltips = true,
 		showLootHistory = true,
+		hideLowValueTreasure = true,
 		worldMapIconsInteractive = true,
 		enableGrouping = false,
 		disableMinimapCluster = true,
@@ -108,10 +109,12 @@ function FarmerNodes:OnInitialize()
 		FarmerNodesDB.lootHistory[category] = FarmerNodesDB.lootHistory[category] or {}
 	end
 
-	self:RegisterEvent("PLAYER_ENTERING_WORLD")
+	self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnSkillsChanged")
+	self:RegisterEvent("SKILL_LINES_CHANGED", "OnSkillsChanged")
 end
 
-function FarmerNodes:PLAYER_ENTERING_WORLD()
+function FarmerNodes:OnSkillsChanged()
+	self:UpdateLockpicking()
 	self:SendMessage("FarmerNodes_DataChanged")
 end
 
@@ -363,6 +366,58 @@ function FarmerNodes:SetNodeFiltered(category, nodeID, isFiltered)
 	self.db.profile.filters[category][nodeID] = isFiltered and true or nil
 end
 
+-- Training chests only. Ordinary locked chests can still contain valuable loot.
+-- Ranges are [required skill, grey skill). For mixed spawns, use the union
+-- of the zone's ranges since imported points don't identify the lock variant.
+local trainingLocks = {
+	[508] = { 1, 105 }, -- Buccaneer's Strongbox
+	[514] = { 1, 100 }, -- Practice Lockbox
+	[515] = { 110, 210, -- Battered Footlocker
+		[1437] = { 70, 210 }, -- Wetlands
+		[1418] = { 150, 250 }, -- Badlands
+	},
+	[516] = { 70, 150, -- Waterlogged Footlocker
+		[1443] = { 150, 250 }, -- Desolace
+	},
+	[517] = { 225, 325, -- Dented Footlocker
+		[1418] = { 175, 275 }, -- Badlands
+		[1427] = { 200, 325 }, -- Searing Gorge
+		[1951] = { 325, 425 }, -- Nagrand
+	},
+	[518] = { 175, 275, -- Mossy Footlocker
+		[1443] = { 175, 250 }, -- Desolace
+		[1447] = { 225, 325 }, -- Azshara
+	},
+	[519] = { 250, 350 }, -- Scarlet Footlocker
+	[520] = { 1, 105 }, -- Burial Chest
+	[526] = { 300, 400 }, -- Wicker Chest
+	[527] = { 20, 120 }, -- Primitive Chest
+}
+
+local function GetLockpickingSkill()
+	if C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID then
+		local skill = C_SkillInfo.GetSkillLineInfoByID(633)
+		if skill then return skill.rank, skill.maxRank end
+	end
+	if GetNumSkillLines and GetSkillLineInfo then
+		for index = 1, GetNumSkillLines() do
+			local name, header, _, rank, _, _, maximum = GetSkillLineInfo(index)
+			if not header and (name == "Lockpicking" or name == LOCKPICKING) then
+				return rank, maximum
+			end
+		end
+	end
+end
+
+function FarmerNodes:UpdateLockpicking()
+	self.lockpickingRank = nil
+	if select(2, UnitClass("player")) ~= "ROGUE" then return end
+	local rank, maximum = GetLockpickingSkill()
+	if rank and rank > 0 and (not maximum or rank < maximum) then
+		self.lockpickingRank = rank
+	end
+end
+
 function FarmerNodes:IsNodeVisible(category, nodeID, zoneID)
 	if not category or not nodeID then return true end
 	local displayID = self:GetDisplayNode(category, nodeID, zoneID)
@@ -371,6 +426,15 @@ function FarmerNodes:IsNodeVisible(category, nodeID, zoneID)
 	end
 	if displayID ~= nodeID and self:IsNodeFiltered(category, nodeID) then
 		return false
+	end
+	if category == "Treasure" and self.db.profile.hideLowValueTreasure then
+		if nodeID == 511 or nodeID == 512 then return false end -- Dirt piles and Bloodpetal Sprouts
+		local range = trainingLocks[nodeID]
+		if range then
+			range = range[zoneID] or range
+			local rank = self.lockpickingRank
+			return rank ~= nil and rank >= range[1] and rank < range[2]
+		end
 	end
 	return true
 end

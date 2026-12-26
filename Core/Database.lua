@@ -139,6 +139,7 @@ FarmerNodes.NodeIDs = {
 		["Buccaneer's Strongbox"] = 508,
 		["Large Mithril Bound Chest"] = 509,
 		["Large Darkwood Chest"] = 510,
+		["Un'Goro Dirt Pile"] = 511,
 		["Bloodpetal Sprout"] = 512,
 		["Practice Lockbox"] = 514,
 		["Battered Footlocker"] = 515,
@@ -187,6 +188,114 @@ for category, aliases in pairs(FarmerNodes.NodeAliases) do
 	for aliasName, id in pairs(aliases) do
 		FarmerNodes.NodeIDs[category][aliasName] = id
 	end
+end
+
+-- Known WoW object IDs by filter ID, matched by node name (including
+-- aliases) against QuestieDB Forever 1.1.16 and Guidelime ObjectsDB.
+-- Saved pins still use filter IDs.
+FarmerNodes.NodeObjectIDs = {
+	[101] = { 180685 }, -- Floating Wreckage
+	[103] = { 180655 }, -- Floating Debris
+	[105] = { 180683 }, -- Firefin Snapper School
+	[106] = { 180684 }, -- Greater Sagefish School
+	[107] = { 180582, 180682 }, -- Oily Blackmouth School
+	[108] = { 180663 }, -- Sagefish School
+	[109] = { 180658 }, -- School of Deviate Fish
+	[110] = { 180712 }, -- Stonescale Eel Swarm
+	[120] = { 180248 }, -- School of Tastyfish
+	[201] = { 1731, 2055, 3763, 103713, 562111 }, -- Copper Vein
+	[202] = { 1732, 2054, 3764, 103711 }, -- Tin Vein
+	[203] = { 1735 }, -- Iron Deposit
+	[204] = { 1733, 105569 }, -- Silver Vein
+	[205] = { 1734, 150080 }, -- Gold Vein
+	[206] = { 2040, 150079, 176645 }, -- Mithril Deposit
+	[207] = { 123310 }, -- Ooze Covered Mithril Deposit
+	[208] = { 2047, 150081 }, -- Truesilver Deposit
+	[209] = { 73940 }, -- Ooze Covered Silver Vein
+	[210] = { 73941 }, -- Ooze Covered Gold Vein
+	[211] = { 123309 }, -- Ooze Covered Truesilver Deposit
+	[212] = { 177388 }, -- Ooze Covered Rich Thorium Vein
+	[213] = { 123848 }, -- Ooze Covered Thorium Vein
+	[214] = { 324, 150082, 176643 }, -- Small Thorium Vein
+	[215] = { 175404 }, -- Rich Thorium Vein
+	[217] = { 165658 }, -- Dark Iron Deposit
+	[218] = { 2653 }, -- Lesser Bloodstone Deposit
+	[219] = { 1610, 1667 }, -- Incendicite Mineral Vein
+	[220] = { 19903 }, -- Indurium Mineral Vein
+	[4201] = { 566779 }, -- Heavy Thorium Vein
+	[4210] = { 656332 }, -- Chunk of Amber
+	[4211] = { 656333 }, -- Large Chunk of Amber
+	[4212] = { 439558 }, -- Cold Iron Deposit
+	[4213] = { 439628 }, -- Fool's Gold Vein
+	[4214] = { 439778 }, -- Starsilver Vein
+	[4215] = { 439815 }, -- Greater Moonstone Formation
+	[401] = { 1618, 3724, 656160, 657382, 657454, 657456 }, -- Peacebloom
+	[402] = { 1617, 3725, 656161, 657380, 657455, 657457 }, -- Silverleaf
+	[403] = { 1619, 3726, 657383, 657458 }, -- Earthroot
+	[404] = { 1620, 3727, 657384, 657459 }, -- Mageroyal
+	[405] = { 1621, 3729, 657385, 657460 }, -- Briarthorn
+	[407] = { 2045, 618987, 657394 }, -- Stranglekelp
+	[408] = { 1622, 3730, 657386, 657461 }, -- Bruiseweed
+	[409] = { 1623, 657387 }, -- Wild Steelbloom
+	[410] = { 1628, 657389 }, -- Grave Moss
+	[411] = { 1624 }, -- Kingsblood
+	[412] = { 2041, 657390 }, -- Liferoot
+	[413] = { 2042 }, -- Fadeleaf
+	[414] = { 2046 }, -- Goldthorn
+	[415] = { 2043 }, -- Khadgar's Whisker
+	[416] = { 2044, 657393 }, -- Wintersbite
+	[417] = { 2866, 657395 }, -- Firebloom
+	[418] = { 142140, 180165 }, -- Purple Lotus
+	[420] = { 142141, 176642, 657398, 657468 }, -- Arthas' Tears
+	[421] = { 142142, 176636, 180164, 657399, 657462 }, -- Sungrass
+	[422] = { 142143, 657400 }, -- Blindweed
+	[423] = { 142144, 657401 }, -- Ghost Mushroom
+	[424] = { 142145, 176637, 657402, 657463 }, -- Gromsblood
+	[425] = { 176583, 176638, 180167, 657403, 657464 }, -- Golden Sansam
+	[426] = { 176584, 176639, 180168, 657404, 657465 }, -- Dreamfoil
+	[427] = { 176586, 176640, 180166, 657405 }, -- Mountain Silversage
+	[428] = { 176587, 176641, 657408, 657467 }, -- Plaguebloom
+	[429] = { 176588, 619105, 657406 }, -- Icecap
+	[431] = { 176589, 657409 }, -- Black Lotus
+	[4401] = { 566786, 657410 }, -- Demonsage
+	[4402] = { 566788, 657411 }, -- Marefoil
+	[4410] = { 694732 }, -- Tomb Weed
+	[4411] = { 439557 }, -- Nightmare Moss
+	[4412] = { 439627 }, -- Dreamroot
+	[4413] = { 439810 }, -- Moonroot
+	[4414] = { 439762 }, -- Star Lotus
+	[501] = { 2744, 19017, 19018 }, -- Giant Clam
+	[502] = { 2843, 2849, 106318, 106319 }, -- Battered Chest
+	[503] = { 3715, 4096, 105578, 105579, 105581, 111095 }, -- Tattered Chest
+	[504] = { 2850, 2852, 2855, 2857, 4149, 153451, 153453, 153454 }, -- Solid Chest
+	[505] = { 74447, 75295, 75296, 75297 }, -- Large Iron Bound Chest
+	[506] = { 74448, 75298, 75299, 75300, 153463, 153464 }, -- Large Solid Chest
+	[507] = { 75293 }, -- Large Battered Chest
+	[508] = { 123330, 123331, 123333 }, -- Buccaneer's Strongbox
+	[509] = { 131978, 153468, 153469 }, -- Large Mithril Bound Chest
+	[511] = { 157936 }, -- Un'Goro Dirt Pile
+	[512] = { 164958 }, -- Bloodpetal Sprout
+	[514] = { 178244, 178246 }, -- Practice Lockbox
+	[515] = { 179486, 179488, 179490 }, -- Battered Footlocker
+	[516] = { 179487, 179489, 179491 }, -- Waterlogged Footlocker
+	[517] = { 179492, 179494, 179496 }, -- Dented Footlocker
+	[518] = { 179493, 179497 }, -- Mossy Footlocker
+	[519] = { 179498 }, -- Scarlet Footlocker
+}
+
+-- Dented Footlocker has two variants in Searing Gorge. Coordinates
+-- alone don't identify which level of the Slag Pit the pin is on.
+local dentedFootlockerIDs = {
+	[1418] = { 179492 }, -- Badlands
+	[1427] = { 179494, 179496 }, -- Searing Gorge
+	[1446] = { 179496 }, -- Tanaris
+}
+
+function FarmerNodes:GetNodeObjectIDs(nodeID, zoneID)
+	if nodeID == 517 and zoneID then
+		return dentedFootlockerIDs[zoneID]
+	end
+	return self.NodeObjectIDs[nodeID]
 end
 
 -- Rare spawn mapping (rareID -> replaced baseIDs)

@@ -10,8 +10,6 @@ function WorldMapModule:OnEnable()
 	self:RegisterMessage("FarmerNodes_ConfigChanged", "OnConfigChanged")
 
 	self:RegisterEvent("MINIMAP_UPDATE_TRACKING", "OnDataChanged")
-	self:RegisterEvent("SKILL_LINES_CHANGED", "OnDataChanged")
-	self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnDataChanged")
 
 	-- Add data provider to the world map canvas
 	WorldMapFrame:AddDataProvider(self.WorldMapDataProvider)

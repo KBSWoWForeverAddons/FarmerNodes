@@ -43,8 +43,6 @@ function MinimapModule:OnEnable()
 
 	self:RegisterEvent("MINIMAP_UPDATE_ZOOM")
 	self:RegisterEvent("MINIMAP_UPDATE_TRACKING", "OnDataChanged")
-	self:RegisterEvent("SKILL_LINES_CHANGED", "OnDataChanged")
-	self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnDataChanged")
 
 	-- Create OnUpdate frame for Minimap update tracking
 	if not self.updateFrame then
@@ -122,6 +120,11 @@ function MinimapModule:GetMinimapPin(coord, nodeID, category, count, subCoords)
 			if FarmerNodes.db.profile.minimapTooltips and self.title then
 				GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
 				GameTooltip:SetText(self.title, 1, 1, 1)
+				local objects = FarmerNodes:GetNodeObjectIDs(self.displayID, self.zone)
+				if objects then
+					local label = #objects == 1 and "WoW object ID: " or "Possible WoW object IDs: "
+					GameTooltip:AddLine(label .. table.concat(objects, ", "), 0.75, 0.85, 1, true)
+				end
 				FarmerNodes:AddLootHistoryToTooltip(GameTooltip, self.category, self.zone, self.subCoords or self.coord)
 				GameTooltip:Show()
 			end
@@ -151,6 +154,7 @@ function MinimapModule:GetMinimapPin(coord, nodeID, category, count, subCoords)
 	pin.count = count or 1
 	pin.subCoords = subCoords
 	local displayID = FarmerNodes:GetDisplayNode(category, nodeID, zoneID)
+	pin.displayID = displayID
 	pin.title = FarmerNodes.ReverseNodeIDs[category][displayID] or category
 
 	if pin.count > 1 then
@@ -180,6 +184,7 @@ function MinimapModule:RecycleMinimapPin(pin)
 
 	pin.coord = nil
 	pin.nodeID = nil
+	pin.displayID = nil
 	pin.category = nil
 	pin.title = nil
 	pin.wx = nil

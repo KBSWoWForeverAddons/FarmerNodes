@@ -637,42 +637,27 @@ local function BuildFilterOptions()
 			order = idx * 10,
 			args = {
 				desc = {
-					name = "Checked nodes are shown on the Minimap and World Map. Uncheck a node to hide it.",
+					name = category == "Treasure" and "The automatic filter applies to checked nodes on both maps. Show All resets only the checkboxes."
+						or "Checked nodes are shown on the Minimap and World Map. Uncheck a node to hide it.",
 					type = "description",
 					order = 1,
 				},
-				showAll = {
-					name = "Show All",
-					desc = "Re-enable all " .. category .. " nodes.",
-					type = "execute",
-					func = function()
-						local profile = GetProfile()
-						profile.filters = profile.filters or {}
-						profile.filters[category] = {}
+				hideLowValueTreasure = category == "Treasure" and {
+					name = "Hide low-value treasure",
+					desc = "Hide Un'Goro Dirt Piles and Bloodpetal Sprouts. Show training chests only to rogues who can gain Lockpicking skill from them. Skill ranges are approximate.",
+					type = "toggle",
+					width = "full",
+					order = 1.5,
+					get = function() return GetProfile().hideLowValueTreasure end,
+					set = function(_, value)
+						GetProfile().hideLowValueTreasure = value
 						FarmerNodes:OnConfigChanged()
 					end,
-					order = 2,
-				},
-				hideAll = {
-					name = "Hide All",
-					desc = "Hide all " .. category .. " nodes.",
-					type = "execute",
-					func = function()
-						local profile = GetProfile()
-						profile.filters = profile.filters or {}
-						profile.filters[category] = {}
-						if reverseList then
-							for nodeID in pairs(reverseList) do
-								profile.filters[category][nodeID] = true
-							end
-						end
-						FarmerNodes:OnConfigChanged()
-					end,
-					order = 3,
-				},
+				} or nil,
 				nodes = {
-					name = category .. " Nodes",
+					name = category,
 					type = "multiselect",
+					dialogControl = "FarmerNodesFilter",
 					width = "full",
 					values = values,
 					get = function(_, key)
