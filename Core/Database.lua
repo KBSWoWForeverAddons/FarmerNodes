@@ -453,6 +453,114 @@ FarmerNodes.NodeIcons = {
 	[531] = "Interface\\Icons\\INV_Misc_Egg_03",
 }
 
+-- Representative loot for nodes that can use the client's item icons.
+local nodeIconItems = {
+	-- Fishing
+	[105] = 6359,   -- Firefin Snapper
+	[106] = 21153,  -- Raw Greater Sagefish
+	[107] = 6358,   -- Oily Blackmouth
+	[108] = 21071,  -- Raw Sagefish
+	[109] = 6522,   -- Deviate Fish
+	[110] = 13422,  -- Stonescale Eel
+	[113] = 22578,  -- Mote of Water
+	[114] = 27437,  -- Icefin Bluefish
+	[116] = 27435,  -- Figluster's Mudfish
+	[117] = 27438,  -- Golden Darter
+	[118] = 27429,  -- Zangarian Sporefish
+	[120] = 19807,  -- Speckled Tastyfish
+
+	-- Mining
+	[201] = 2770,   -- Copper Ore
+	[202] = 2771,   -- Tin Ore
+	[203] = 2772,   -- Iron Ore
+	[204] = 2775,   -- Silver Ore
+	[205] = 2776,   -- Gold Ore
+	[206] = 3858,   -- Mithril Ore
+	[207] = 3858,   -- Mithril Ore
+	[208] = 7911,   -- Truesilver Ore
+	[209] = 2775,   -- Silver Ore
+	[210] = 2776,   -- Gold Ore
+	[211] = 7911,   -- Truesilver Ore
+	[217] = 11370,  -- Dark Iron Ore
+	[218] = 4278,   -- Lesser Bloodstone Ore
+	[219] = 3340,   -- Incendicite Ore
+	[220] = 5833,   -- Indurium Ore
+	[221] = 23424,  -- Fel Iron Ore
+	[222] = 23425,  -- Adamantite Ore
+	[223] = 23425,  -- Adamantite Ore
+	[224] = 23426,  -- Khorium Ore
+	[225] = 22203,  -- Large Obsidian Shard
+	[226] = 22202,  -- Small Obsidian Shard
+	[227] = 32464,  -- Nethercite Ore
+	[4201] = 248815, -- Heavy Thorium Ore
+	[4212] = 219401, -- Cold Iron Ore
+	[4214] = 219486, -- Starsilver Ore
+
+	-- Extract Gas
+	[301] = 22572,  -- Mote of Air
+	[302] = 22578,  -- Mote of Water
+	[303] = 22576,  -- Mote of Mana
+	[304] = 22577,  -- Mote of Shadow
+	[305] = 37702,  -- Crystallized Fire (Steam Cloud also yields water)
+	[306] = 37702,  -- Crystallized Fire
+	[307] = 37705,  -- Crystallized Water
+
+	-- Herbs
+	[401] = 2447,   -- Peacebloom
+	[402] = 765,    -- Silverleaf
+	[403] = 2449,   -- Earthroot
+	[404] = 785,    -- Mageroyal
+	[405] = 2450,   -- Briarthorn
+	[407] = 3820,   -- Stranglekelp
+	[408] = 2453,   -- Bruiseweed
+	[409] = 3355,   -- Wild Steelbloom
+	[410] = 3369,   -- Grave Moss
+	[411] = 3356,   -- Kingsblood
+	[412] = 3357,   -- Liferoot
+	[413] = 3818,   -- Fadeleaf
+	[414] = 3821,   -- Goldthorn
+	[415] = 3358,   -- Khadgar's Whisker
+	[416] = 3819,   -- Wintersbite
+	[417] = 4625,   -- Firebloom
+	[418] = 8831,   -- Purple Lotus
+	[420] = 8836,   -- Arthas' Tears
+	[421] = 8838,   -- Sungrass
+	[422] = 8839,   -- Blindweed
+	[423] = 8845,   -- Ghost Mushroom
+	[424] = 8846,   -- Gromsblood
+	[425] = 13464,  -- Golden Sansam
+	[426] = 13463,  -- Dreamfoil
+	[427] = 13465,  -- Mountain Silversage
+	[428] = 13466,  -- Plaguebloom
+	[429] = 13467,  -- Icecap
+	[431] = 13468,  -- Black Lotus
+	[432] = 22785,  -- Felweed
+	[433] = 22786,  -- Dreaming Glory
+	[434] = 22789,  -- Terocone
+	[435] = 22790,  -- Ancient Lichen
+	[436] = 22710,  -- Bloodthistle
+	[437] = 22793,  -- Mana Thistle
+	[438] = 22791,  -- Netherbloom
+	[439] = 22792,  -- Nightmare Vine
+	[440] = 22787,  -- Ragveil
+	[441] = 22788,  -- Flame Cap
+	[442] = 32468,  -- Netherdust Pollen
+	[4401] = 248821, -- Demonsage
+	[4402] = 248823, -- Marefoil
+	[4410] = 286204, -- Tomb Weed
+	[4411] = 219399, -- Nightmare Moss
+	[4412] = 219444, -- Dreamroot
+	[4413] = 219514, -- Moonroot
+	[4414] = 219454, -- Star Lotus
+
+	-- Treasure
+	[512] = 11315,  -- Bloodpetal Sprout
+	[525] = 24245,  -- Glowcap
+	[531] = 32506,  -- Netherwing Egg
+}
+
+local getItemIcon = C_Item and C_Item.GetItemIconByID or GetItemIcon
+
 -- Table mapping node ID to skill level required for gathering
 FarmerNodes.NodeSkillLevels = {
 	-- Mining
@@ -673,10 +781,17 @@ function FarmerNodes:GetDisplayNode(category, nodeID, zoneID)
 	end
 end
 
--- Returns the best icon texture path for a node ID
+-- Returns the texture file ID or path for the exact node.
+function FarmerNodes:GetExactNodeIcon(category, nodeID)
+	local itemID = nodeIconItems[nodeID]
+	local icon = itemID and getItemIcon and getItemIcon(itemID)
+	return icon or self.NodeIcons[nodeID] or self.DefaultCategoryIcons[category] or "Interface\\Icons\\INV_Misc_QuestionMark"
+end
+
+-- Returns the icon for the configured display node.
 function FarmerNodes:GetNodeIcon(category, nodeID, zoneID)
 	local displayID = self:GetDisplayNode(category, nodeID, zoneID)
-	return self.NodeIcons[displayID] or self.DefaultCategoryIcons[category] or "Interface\\Icons\\INV_Misc_QuestionMark"
+	return self:GetExactNodeIcon(category, displayID)
 end
 
 local function MergeNodeLoot(category, zoneID, fromEncoded, toEncoded)

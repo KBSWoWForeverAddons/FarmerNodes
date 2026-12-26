@@ -749,13 +749,8 @@ local function BuildFilterOptions()
 		local reverseList = FarmerNodes.ReverseNodeIDs and FarmerNodes.ReverseNodeIDs[category]
 		if reverseList then
 			for nodeID, name in pairs(reverseList) do
-				local icon = (FarmerNodes.NodeIcons and FarmerNodes.NodeIcons[nodeID])
-					or (FarmerNodes.DefaultCategoryIcons and FarmerNodes.DefaultCategoryIcons[category])
-				if icon then
-					values[nodeID] = string.format("|T%s:16:16:0:0:64:64:4:60:4:60|t %s", icon, name)
-				else
-					values[nodeID] = name
-				end
+				local icon = FarmerNodes:GetExactNodeIcon(category, nodeID)
+				values[nodeID] = string.format("|T%s:16:16:0:0:64:64:4:60:4:60|t %s", icon, name)
 			end
 		end
 
