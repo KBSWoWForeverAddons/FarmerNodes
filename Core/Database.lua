@@ -362,8 +362,8 @@ FarmerNodes.NodeIcons = {
 	[4215] = "Interface\\Icons\\INV_Ore_Silver_01",
 
 	-- Herbs
-	[401] = "Interface\\Icons\\INV_Misc_Herb_01",
-	[402] = "Interface\\Icons\\INV_Misc_Herb_02",
+	[401] = "Interface\\Icons\\INV_Misc_Flower_02", -- Peacebloom
+	[402] = "Interface\\Icons\\INV_Misc_Herb_10", -- Silverleaf
 	[403] = "Interface\\Icons\\INV_Misc_Herb_07",
 	[404] = "Interface\\Icons\\INV_Misc_Herb_05",
 	[405] = "Interface\\Icons\\INV_Misc_Herb_04",
