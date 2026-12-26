@@ -95,7 +95,7 @@ function MinimapModule:GetMinimapPin(coord, nodeID, category, count, subCoords)
 	else
 		-- Create a new pin button
 		pin = CreateFrame("Button", nil, Minimap)
-		pin:SetSize(12, 12)
+		pin:SetSize(16, 16)
 		pin:SetFrameLevel(Minimap:GetFrameLevel() + 5)
 
 		local tex = pin:CreateTexture(nil, "OVERLAY")
@@ -354,6 +354,7 @@ function MinimapModule:UpdatePinPositions(force)
 
 		-- Adjust pin visuals
 		if withinTrackingRadius then
+			FarmerNodes:SetNodePinMask(pin, true)
 			pin.texture:SetTexture("Interface\\Minimap\\UI-Minimap-Ping-Center")
 			pin.texture:SetTexCoord(0, 1, 0, 1)
 
@@ -391,10 +392,8 @@ function MinimapModule:UpdatePinPositions(force)
 
 			pin:SetAlpha(circleAlpha)
 		else
-			pin.texture:SetTexture(FarmerNodes:GetNodeIcon(pin.category, pin.nodeID, zoneID))
-			pin.texture:SetTexCoord(0.15, 0.85, 0.15, 0.85)
-			pin.texture:SetVertexColor(1, 1, 1, 1)
-			pin:SetSize(12 * scale, 12 * scale)
+			FarmerNodes:SetNodePinTexture(pin, pin.category, pin.nodeID, zoneID)
+			pin:SetSize(16 * scale, 16 * scale)
 			if pin.countText then
 				if pin.count > 1 then
 					pin.countText:Show()

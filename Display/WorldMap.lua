@@ -236,6 +236,8 @@ function FarmerNodesWorldMapPinMixin:OnAcquired(coord, nodeID, category, zone, c
 	local scale = FarmerNodes.db.profile.worldmapScale or 1.0
 	local alpha = FarmerNodes.db.profile.worldmapAlpha or 1.0
 	self:SetAlpha(alpha)
+	self:SetSize(16 * scale, 16 * scale)
+	FarmerNodes:SetNodePinTexture(self, category, nodeID, zone)
 
 	if self.isClusterCenter then
 		-- It's a cluster center indicator
@@ -244,10 +246,6 @@ function FarmerNodesWorldMapPinMixin:OnAcquired(coord, nodeID, category, zone, c
 		if self.count > 1 then
 			self.title = string.format("%s (x%d)", self.title, self.count)
 		end
-		self:SetSize(12 * scale, 12 * scale)
-		self.texture:SetTexture(FarmerNodes:GetNodeIcon(category, nodeID, zone))
-		self.texture:SetTexCoord(0.15, 0.85, 0.15, 0.85)
-		self.texture:SetVertexColor(1, 1, 1, 1) -- Reset color
 		
 		if self.countText then
 			if self.count > 1 then
@@ -261,10 +259,6 @@ function FarmerNodesWorldMapPinMixin:OnAcquired(coord, nodeID, category, zone, c
 		-- It's a normal node or sub-node
 		local displayID = FarmerNodes:GetDisplayNode(category, nodeID, zone)
 		self.title = FarmerNodes.ReverseNodeIDs[category][displayID] or category
-		self:SetSize(12 * scale, 12 * scale)
-		self.texture:SetTexture(FarmerNodes:GetNodeIcon(category, nodeID, zone))
-		self.texture:SetTexCoord(0.15, 0.85, 0.15, 0.85)
-		self.texture:SetVertexColor(1, 1, 1, 1) -- Reset color
 
 		if self.countText then
 			self.countText:Hide()

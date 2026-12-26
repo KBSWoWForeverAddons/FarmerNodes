@@ -453,6 +453,19 @@ FarmerNodes.NodeIcons = {
 	[531] = "Interface\\Icons\\INV_Misc_Egg_03",
 }
 
+-- Aliases share the artwork of their canonical node.
+local bundledIcons = {}
+local artworkFolders = {
+	["Herb Gathering"] = "Herbs",
+	["Mining"] = "Ores",
+}
+for category, folder in pairs(artworkFolders) do
+	local path = "Interface\\AddOns\\" .. AddonName .. "\\Artwork\\" .. folder .. "\\"
+	for nodeID in pairs(FarmerNodes.ReverseNodeIDs[category]) do
+		bundledIcons[nodeID] = path .. nodeID .. ".tga"
+	end
+end
+
 -- Representative loot for nodes that can use the client's item icons.
 local nodeIconItems = {
 	-- Fishing
@@ -694,8 +707,8 @@ function FarmerNodes:InitHighestLevelResourceMap()
 					highestID = id
 				elseif skill == highestSkill then
 					-- Tie-breaker: prioritize nodes that actually have specific icons over generic ones
-					local currentHasIcon = self.NodeIcons[highestID] ~= nil
-					local newHasIcon = self.NodeIcons[id] ~= nil
+					local currentHasIcon = bundledIcons[highestID] ~= nil or self.NodeIcons[highestID] ~= nil
+					local newHasIcon = bundledIcons[id] ~= nil or self.NodeIcons[id] ~= nil
 					if newHasIcon and not currentHasIcon then
 						highestID = id
 					elseif newHasIcon == currentHasIcon and id > highestID then
@@ -781,8 +794,16 @@ function FarmerNodes:GetDisplayNode(category, nodeID, zoneID)
 	end
 end
 
+function FarmerNodes:UsesBundledIcons(category)
+	local settings = self.db and self.db.profile.newIcons
+	return artworkFolders[category] ~= nil and (not settings or settings[category] ~= false)
+end
+
 -- Returns the texture file ID or path for the exact node.
 function FarmerNodes:GetExactNodeIcon(category, nodeID)
+	if bundledIcons[nodeID] and self:UsesBundledIcons(category) then
+		return bundledIcons[nodeID]
+	end
 	local itemID = nodeIconItems[nodeID]
 	local icon = itemID and getItemIcon and getItemIcon(itemID)
 	return icon or self.NodeIcons[nodeID] or self.DefaultCategoryIcons[category] or "Interface\\Icons\\INV_Misc_QuestionMark"
@@ -792,6 +813,31 @@ end
 function FarmerNodes:GetNodeIcon(category, nodeID, zoneID)
 	local displayID = self:GetDisplayNode(category, nodeID, zoneID)
 	return self:GetExactNodeIcon(category, displayID)
+end
+
+function FarmerNodes:SetNodePinTexture(pin, category, nodeID, zoneID)
+	local texture = pin.texture
+	texture:SetTexture(self:GetNodeIcon(category, nodeID, zoneID))
+	local useFullTexture = self:UsesBundledIcons(category)
+	if useFullTexture then
+		texture:SetTexCoord(0, 1, 0, 1)
+	else
+		texture:SetTexCoord(0.15, 0.85, 0.15, 0.85)
+	end
+	self:SetNodePinMask(pin, not useFullTexture)
+	texture:SetVertexColor(1, 1, 1, 1)
+end
+
+function FarmerNodes:SetNodePinMask(pin, masked)
+	local wasMasked = not pin.iconMaskRemoved
+	if masked ~= wasMasked then
+		if masked then
+			pin.texture:AddMaskTexture(pin.mask)
+		else
+			pin.texture:RemoveMaskTexture(pin.mask)
+		end
+	end
+	pin.iconMaskRemoved = not masked
 end
 
 local function MergeNodeLoot(category, zoneID, fromEncoded, toEncoded)

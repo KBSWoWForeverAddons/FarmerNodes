@@ -5,6 +5,32 @@ local function GetProfile()
 	return FarmerNodes.db.profile
 end
 
+local function NewIconOption(category, label, order)
+	return {
+		name = label,
+		width = category and 0.85 or "full",
+		desc = "Use transparent FarmerNodes artwork on both maps and in node filters. Uncheck to use WoW icons.",
+		type = "toggle",
+		order = order,
+		get = function()
+			if category then
+				return FarmerNodes:UsesBundledIcons(category)
+			end
+			return FarmerNodes:UsesBundledIcons("Mining") and FarmerNodes:UsesBundledIcons("Herb Gathering")
+		end,
+		set = function(_, value)
+			local settings = GetProfile().newIcons
+			if category then
+				settings[category] = value
+			else
+				settings["Mining"] = value
+				settings["Herb Gathering"] = value
+			end
+			FarmerNodes:OnConfigChanged()
+		end,
+	}
+end
+
 local selectedTrackingSpell
 
 local function TrackingSpells()
@@ -107,6 +133,18 @@ local options = {
 					get = function() return GetProfile().nodeDisplayMode or "likely" end,
 					set = function(_, val) GetProfile().nodeDisplayMode = val; FarmerNodes:OnConfigChanged() end,
 					order = 25,
+				},
+				iconStyle = {
+					name = "",
+					type = "group",
+					inline = true,
+					order = 26,
+					args = {
+						all = NewIconOption(nil, "New Icons", 1),
+						indent = { type = "description", name = " ", width = 0.15, order = 2 },
+						ore = NewIconOption("Mining", "Mining", 3),
+						herbs = NewIconOption("Herb Gathering", "Herbalism", 4),
+					},
 				},
 				minimapTooltips = {
 					name = "Minimap Tooltips",
@@ -739,21 +777,22 @@ local function BuildCategoryOptions()
 	end
 end
 
+local function FilterValues(category)
+	local values = {}
+	local iconFormat = FarmerNodes:UsesBundledIcons(category) and "|T%s:16:16|t %s" or "|T%s:16:16:0:0:64:64:4:60:4:60|t %s"
+	for nodeID, name in pairs(FarmerNodes.ReverseNodeIDs[category]) do
+		local icon = FarmerNodes:GetExactNodeIcon(category, nodeID)
+		values[nodeID] = string.format(iconFormat, icon, name)
+	end
+	return values
+end
+
 -- Helper to dynamically populate per-node filter options
 local function BuildFilterOptions()
 	local filterArgs = options.args.filters.args
 	local orderedCategories = { "Mining", "Herb Gathering", "Fishing", "Extract Gas", "Treasure" }
 
 	for idx, category in ipairs(orderedCategories) do
-		local values = {}
-		local reverseList = FarmerNodes.ReverseNodeIDs and FarmerNodes.ReverseNodeIDs[category]
-		if reverseList then
-			for nodeID, name in pairs(reverseList) do
-				local icon = FarmerNodes:GetExactNodeIcon(category, nodeID)
-				values[nodeID] = string.format("|T%s:16:16:0:0:64:64:4:60:4:60|t %s", icon, name)
-			end
-		end
-
 		filterArgs[category] = {
 			name = category,
 			type = "group",
@@ -782,7 +821,7 @@ local function BuildFilterOptions()
 					type = "multiselect",
 					dialogControl = "FarmerNodesFilter",
 					width = "full",
-					values = values,
+					values = function() return FilterValues(category) end,
 					get = function(_, key)
 						return not FarmerNodes:IsNodeFiltered(category, key)
 					end,

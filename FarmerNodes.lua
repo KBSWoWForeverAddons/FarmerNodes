@@ -23,6 +23,7 @@ local defaults = {
 		trackingPriority = {},
 		mutedTrackingSpells = {},
 		nodeDisplayMode = "likely",
+		newIcons = { ["Mining"] = true, ["Herb Gathering"] = true },
 		minimapScale = isForever and 1.2 or 1.0,
 		minimapCircleScale = 1.0,
 		minimapCircleAlpha = isForever and 0.4 or 0.6,
